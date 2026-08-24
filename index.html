@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Mahjong Arcade Simulator - Game</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0c20;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: #1b1638;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.2);
+            border: 1px solid #2f285a;
+            text-align: center;
+            width: 320px;
+        }
+
+        h1 {
+            color: #00ffcc;
+            font-size: 22px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #8a85b5;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #2f285a;
+            background: #100b28;
+            color: #fff;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #00ffcc;
+        }
+
+        .user-info {
+            background: #100b28;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #00ffcc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            background: #100b28;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .stat-box span {
+            display: block;
+            color: #8a85b5;
+            font-size: 12px;
+        }
+
+        .stat-box strong {
+            color: #ff007f;
+            font-size: 18px;
+        }
+
+        .game-board {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        .tile {
+            width: 70px;
+            height: 95px;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            color: #222;
+            border-radius: 10px;
+            font-size: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 5px solid #b3b3b3;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transition: transform 0.05s ease;
+        }
+
+        .tile.spinning {
+            animation: bounceTile 0.1s infinite alternate;
+            filter: blur(1px);
+        }
+
+        @keyframes bounceTile {
+            0% { transform: translateY(-3px); }
+            100% { transform: translateY(3px); }
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(45deg, #ff007f, #7928ca);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 0, 127, 0.4);
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:disabled {
+            background: #444;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .btn-logout {
+            background: #444;
+            color: #fff;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #ffcc00;
+            min-height: 20px;
+        }
+
+        /* --- Jackpot Modal Style --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-box {
+            background: linear-gradient(135deg, #2a085c, #6200ea);
+            border: 3px solid #ffcc00;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 0 30px #ff007f, 0 0 50px #ffcc00;
+            animation: popIn 0.4s ease-out, glow 1.5s infinite alternate;
+            max-width: 300px;
+            width: 80%;
+        }
+
+        .modal-box h2 {
+            font-size: 32px;
+            color: #ffcc00;
+            margin: 0 0 10px 0;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .modal-box p {
+            font-size: 18px;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+
+        .win-score {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00ffcc;
+            word-break: break-all;
+            margin-bottom: 20px;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 20px #ff007f, 0 0 30px #ffcc00; }
+            100% { box-shadow: 0 0 40px #ff007f, 0 0 70px #ffcc00; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ฟอร์มสมัครสมาชิก / เข้าสู่ระบบ -->
+    <div class="card" id="authSection">
+        <h1>👤 Register / Login</h1>
+        <form onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label for="username">ชื่อผู้ใช้ (Username):</label>
+                <input type="text" id="username" required placeholder="กรอกชื่อผู้ใช้">
+            </div>
+            <div class="form-group">
+                <label for="password">รหัสผ่าน (Password):</label>
+                <input type="password" id="password" required placeholder="กรอกรหัสผ่าน">
+            </div>
+            <button type="submit" class="btn">เข้าสู่ระบบ / สมัครสมาชิก</button>
+        </form>
+    </div>
+
+    <!-- หน้าต่างเกม -->
+    <div class="card" id="gameSection" style="display: none;">
+        <h1>Asean🚀⚡🍒</h1>
+        
+        <div class="user-info">
+            <span>ผู้ใช้: <strong id="displayUsername" style="color: #fff;">-</strong></span>
+            <button class="btn-logout" onclick="logout()">ออกจากระบบ</button>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <span>SCORE</span>
+                <strong id="score" style="color: #00ffcc;">0</strong>
+            </div>
+            <div class="stat-box">
+                <span>FREE TURNS</span>
+                <strong id="freeSpins">0</strong>
+            </div>
+        </div>
+
+        <div class="game-board">
+            <div class="tile" id="t1">🍒</div>
+            <div class="tile" id="t2">🍒</div>
+            <div class="tile" id="t3">🍒</div>
+        </div>
+
+        <button class="btn" id="spinBtn" onclick="playGame()">PLAY TURN</button>
+        <div id="message"></div>
+    </div>
+
+    <!-- หน้าต่าง Popup ป๊อปอัพโบนัสแจ็กพอตแตก -->
+    <div class="modal-overlay" id="jackpotModal">
+        <div class="modal-box">
+            <h2>🔥 JACKPOT! 🔥</h2>
+            <p>ยินดีด้วย! คุณได้รับโบนัสใหญ่</p>
+            <div class="win-score">+10,000,000,000,000,000</div>
+            <button class="btn" onclick="closeJackpotModal()">รับรางวัล</button>
+        </div>
+    </div>
+
+    <script>
+        const symbols = ['🍒', '🀅', '🀆', '🀇', '🀈', '🀉', '⚡'];
+        let score = 0;
+        let freeSpins = 0;
+        let isSpinning = false;
+        let currentUser = "";
+
+        // ดึงข้อมูลผู้ใช้จาก LocalStorage
+        function getUsersData() {
+            const data = localStorage.getItem('game_users');
+            return data ? JSON.parse(data) : {};
+        }
+
+        // บันทึกข้อมูลผู้ใช้ลง LocalStorage
+        function saveUsersData(users) {
+            localStorage.setItem('game_users', JSON.stringify(users));
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const userInput = document.getElementById('username').value.trim();
+            const passInput = document.getElementById('password').value.trim();
+
+            if (userInput && passInput) {
+                currentUser = userInput;
+                const users = getUsersData();
+
+                if (!users[currentUser]) {
+                    users[currentUser] = { password: passInput, score: 1000 };
+                    saveUsersData(users);
+                }
+
+                score = users[currentUser].score;
+                document.getElementById('displayUsername').innerText = currentUser;
+                document.getElementById('authSection').style.display = 'none';
+                document.getElementById('gameSection').style.display = 'block';
+                updateUI();
+            }
+        }
+
+        function logout() {
+            currentUser = "";
+            document.getElementById('username').value = "";
+            document.getElementById('password').value = "";
+            document.getElementById('authSection').style.display = 'block';
+            document.getElementById('gameSection').style.display = 'none';
+        }
+
+        function playGame() {
+            if (isSpinning) return;
+
+            if (freeSpins > 0) {
+                freeSpins--;
+            } else {
+                score -= 100;
+            }
+
+            saveCurrentScore();
+
+            isSpinning = true;
+            document.getElementById('spinBtn').disabled = true;
+            document.getElementById('message').innerText = "กำลังสุ่ม...";
+
+            const t1 = document.getElementById('t1');
+            const t2 = document.getElementById('t2');
+            const t3 = document.getElementById('t3');
+
+            t1.classList.add('spinning');
+            t2.classList.add('spinning');
+            t3.classList.add('spinning');
+
+            let interval = setInterval(() => {
+                t1.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                t2.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                t3.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            }, 80);
+
+            setTimeout(() => {
+                clearInterval(interval);
+
+                const s1 = symbols[Math.floor(Math.random() * symbols.length)];
+                const s2 = symbols[Math.floor(Math.random() * symbols.length)];
+                const s3 = symbols[Math.floor(Math.random() * symbols.length)];
+
+                t1.innerText = s1;
+                t2.innerText = s2;
+                t3.innerText = s3;
+
+                t1.classList.remove('spinning');
+                t2.classList.remove('spinning');
+                t3.classList.remove('spinning');
+
+                let msg = "";
+                if (s1 === '⚡' || s2 === '⚡' || s3 === '⚡') {
+                    freeSpins += 3;
+                    msg += "🚀 ได้รับรอบฟรี +3! ";
+                }
+
+                if (s1 === s2 && s2 === s3) {
+                    score += 10000000000000000;
+                    msg += "🔥 แจ็กพอตแตก! +10000000000000000 คะแนน";
+                    showJackpotModal();
+                }
+
+                saveCurrentScore();
+                document.getElementById('message').innerText = msg;
+                isSpinning = false;
+                updateUI();
+            }, 1200);
+
+            updateUI();
+        }
+
+        function showJackpotModal() {
+            document.getElementById('jackpotModal').style.display = 'flex';
+        }
+
+        function closeJackpotModal() {
+            document.getElementById('jackpotModal').style.display = 'none';
+        }
+
+        function saveCurrentScore() {
+            if (!currentUser) return;
+            const users = getUsersData();
+            if (users[currentUser]) {
+                users[currentUser].score = score;
+                saveUsersData(users);
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('score').innerText = score;
+            document.getElementById('freeSpins').innerText = freeSpins;
+            if (!isSpinning) {
+                document.getElementById('spinBtn').disabled = (score < 50 && freeSpins === 0);
+            }
+        }
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'game_users' && currentUser) {
+                const users = getUsersData();
+                if (users[currentUser]) {
+                    score = users[currentUser].score;
+                    updateUI();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
